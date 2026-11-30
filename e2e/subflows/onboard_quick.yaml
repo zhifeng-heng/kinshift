@@ -1,0 +1,16 @@
+# Fresh install, onboarded with the Day/Evening/Night codes, landing on Today.
+appId: com.gratia.kinshift
+---
+- runFlow: fresh_install.yaml
+- tapOn:
+    id: "welcome-start"
+- tapOn:
+    id: "name-skip"
+- tapOn:
+    id: "preset-den"
+- tapOn:
+    id: "codes-continue"
+- tapOn:
+    id: "roster-later"
+- assertVisible:
+    id: "today-empty"

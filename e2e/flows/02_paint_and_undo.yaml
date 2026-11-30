@@ -1,0 +1,21 @@
+appId: com.gratia.kinshift
+name: Paint days with a brush, then undo
+---
+- runFlow: ../subflows/onboard_quick.yaml
+- tapOn:
+    id: "tab-roster"
+- tapOn:
+    id: "brush-N"
+- tapOn:
+    id: "day-${output.today}"
+- assertVisible:
+    id: "toast-message"
+    text: "Changed 1 day.*"
+- assertVisible:
+    id: "sum-shifts"
+    text: "1 shift"
+- tapOn:
+    id: "toast-undo"
+- assertVisible:
+    id: "sum-shifts"
+    text: "0 shifts"

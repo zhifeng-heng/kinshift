@@ -1,0 +1,34 @@
+appId: com.gratia.kinshift
+name: Add a custom shift code with validation
+---
+- runFlow: ../subflows/onboard_quick.yaml
+- tapOn:
+    id: "tab-me"
+- tapOn:
+    id: "me-codes"
+- assertVisible:
+    id: "screen-codes"
+- tapOn:
+    id: "codes-add"
+- tapOn:
+    id: "code-save"
+- assertVisible: "Add a code, like N or AM."
+- tapOn:
+    id: "code-label"
+- inputText: "TW"
+- tapOn:
+    id: "code-name"
+- inputText: "Twilight"
+# Tap a plain label to close the keyboard, as a person would.
+- tapOn: "Colour"
+- scrollUntilVisible:
+    element:
+      id: "code-paid"
+- assertVisible:
+    id: "code-paid"
+    text: "Paid time: 7h 30m"
+- tapOn:
+    id: "code-save"
+- scrollUntilVisible:
+    element:
+      id: "code-TW"

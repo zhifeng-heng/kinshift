@@ -1,0 +1,33 @@
+appId: com.gratia.kinshift
+name: First launch - onboarding to painting
+---
+- runFlow: ../subflows/fresh_install.yaml
+- assertVisible: "Your roster, sorted in a minute"
+- tapOn:
+    id: "welcome-start"
+- tapOn:
+    id: "name-input"
+- inputText: "Aisyah"
+- pressKey: Enter
+- assertVisible: "How does your ward name shifts?"
+- tapOn:
+    id: "preset-den"
+- tapOn:
+    id: "codes-continue"
+- assertVisible: "Add your roster"
+- tapOn:
+    id: "roster-paint"
+- assertVisible:
+    id: "screen-roster"
+- assertVisible:
+    id: "paint-hint"
+    text: "Setting days to Day.*"
+- tapOn:
+    id: "day-${output.today}"
+- assertVisible:
+    id: "toast"
+- tapOn:
+    id: "tab-today"
+- assertVisible:
+    id: "greeting"
+    text: ".*Aisyah"

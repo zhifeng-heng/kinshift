@@ -1,0 +1,12 @@
+appId: com.gratia.kinshift
+name: Export offers spreadsheet and calendar file
+---
+- runFlow: ../subflows/onboard_quick.yaml
+- tapOn:
+    id: "tab-roster"
+- tapOn:
+    id: "action-export"
+- assertVisible:
+    id: "export-csv"
+- assertVisible:
+    id: "export-ics"

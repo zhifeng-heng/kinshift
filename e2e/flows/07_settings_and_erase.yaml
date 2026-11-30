@@ -1,0 +1,25 @@
+appId: com.gratia.kinshift
+name: Settings persist across restarts; delete everything resets the app
+---
+- runFlow: ../subflows/onboard_quick.yaml
+- tapOn:
+    id: "tab-me"
+- tapOn:
+    id: "me-theme-dark"
+- tapOn:
+    id: "me-week-0"
+- stopApp
+- launchApp
+- tapOn:
+    id: "tab-me"
+- assertVisible:
+    id: "me-week-0"
+    selected: true
+- scrollUntilVisible:
+    element:
+      id: "me-erase"
+- tapOn:
+    id: "me-erase"
+- tapOn: "Yes, delete everything"
+- assertVisible:
+    id: "screen-welcome"

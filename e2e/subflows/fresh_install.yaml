@@ -1,0 +1,9 @@
+appId: com.gratia.kinshift
+---
+- launchApp:
+    clearState: true
+- runScript: dates.js
+- extendedWaitUntil:
+    visible:
+      id: "screen-welcome"
+    timeout: 30000
