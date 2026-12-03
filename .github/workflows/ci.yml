@@ -5,7 +5,9 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '0 18 * * *' # nightly device run, 02:00 Singapore time
+    # Weekly device run, Mondays 02:00 Singapore time. Weekly, not nightly: the repo is private, and a
+    # device run costs ~$1.5–2 of the GitHub Free plan's $12/month Actions allowance (macOS bills ~10x Linux).
+    - cron: '0 18 * * 0'
   workflow_dispatch:
 
 concurrency:
@@ -34,7 +36,9 @@ jobs:
     name: End-to-end on iOS simulator
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     needs: verify
-    runs-on: macos-15
+    # macos-26 defaults to Xcode 26.x. Expo SDK 58 packages need Swift tools 6.2 (Xcode 26+);
+    # macos-15 defaults to Xcode 16.4 and fails at "Could not resolve package dependencies".
+    runs-on: macos-26
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -45,8 +49,11 @@ jobs:
       - run: npm ci
       - run: curl -Ls "https://get.maestro.mobile.dev" | bash
       - run: echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
-      - run: CI=1 npm run build:e2e:ios -- --device "iPhone 16"
+      # macos-26 ships iPhone 17-era simulators only (no iPhone 16).
+      - run: CI=1 npm run build:e2e:ios -- --device "iPhone 17"
       - run: npm run e2e:ios -- --format junit --output e2e/artifacts/ios.xml
+        env:
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: 240000
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -66,6 +73,15 @@ jobs:
       matrix:
         api: [30, 35]
     steps:
+      # The release build plus the emulator system image overflow the runner's disk
+      # ("No space left on device"). Drop preinstalled toolchains this job never uses; keep the Android SDK.
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost \
+            /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/share/powershell /usr/local/share/chromium
+          sudo docker image prune --all --force > /dev/null
+          df -h /
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -84,7 +100,8 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - run: npx expo prebuild --platform android --no-install
       # Run codegen for every native library first; otherwise CMake can start before their headers exist.
-      - run: cd android && ./gradlew generateCodegenArtifactsFromSchema assembleRelease --no-daemon
+      # Build only x86_64 (the emulator's ABI) instead of all four: far less disk and build time.
+      - run: cd android && ./gradlew generateCodegenArtifactsFromSchema assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
