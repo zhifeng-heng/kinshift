@@ -116,6 +116,7 @@ jobs:
           profile: ${{ matrix.api == 30 && 'pixel_3a' || 'pixel_7' }}
           # The runner executes each script line separately, so the test run and logcat capture share one line.
           script: |
+            bash e2e/ci/prepare-android-emulator.sh
             mkdir -p e2e/artifacts
             adb install android/app/build/outputs/apk/release/app-release.apk
             npm run e2e:android -- --format junit --output e2e/artifacts/android-${{ matrix.api }}.xml; s=$?; adb logcat -d > e2e/artifacts/logcat-${{ matrix.api }}.txt; exit $s
