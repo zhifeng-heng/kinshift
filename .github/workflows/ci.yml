@@ -51,7 +51,8 @@ jobs:
       - run: echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       # macos-26 ships iPhone 17-era simulators only (no iPhone 16).
       - run: CI=1 npm run build:e2e:ios -- --device "iPhone 17"
-      - run: npm run e2e:ios -- --format junit --output e2e/artifacts/ios.xml
+      # Maestro does not create the report folder; without it the run exits 1 even when every flow passes.
+      - run: mkdir -p e2e/artifacts && npm run e2e:ios -- --format junit --output e2e/artifacts/ios.xml
         env:
           MAESTRO_DRIVER_STARTUP_TIMEOUT: 240000
       - if: always()
@@ -107,11 +108,15 @@ jobs:
           api-level: ${{ matrix.api }}
           arch: x86_64
           profile: ${{ matrix.api == 30 && 'pixel_3a' || 'pixel_7' }}
+          # The runner executes each script line separately, so the test run and logcat capture share one line.
           script: |
+            mkdir -p e2e/artifacts
             adb install android/app/build/outputs/apk/release/app-release.apk
-            npm run e2e:android -- --format junit --output e2e/artifacts/android-${{ matrix.api }}.xml
+            npm run e2e:android -- --format junit --output e2e/artifacts/android-${{ matrix.api }}.xml; s=$?; adb logcat -d > e2e/artifacts/logcat-${{ matrix.api }}.txt; exit $s
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: e2e-android-${{ matrix.api }}
-          path: e2e/artifacts/
+          path: |
+            e2e/artifacts/
+            ~/.maestro/tests/
